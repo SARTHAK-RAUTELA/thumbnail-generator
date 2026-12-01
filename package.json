@@ -1,0 +1,37 @@
+{
+  "name": "thumbnail-generator",
+  "version": "1.0.0",
+  "description": "Gaming YouTube studio: SEO titles, descriptions, tags + downloadable thumbnails",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "start": "tsx src/server.ts",
+    "typecheck": "tsc"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SARTHAK-RAUTELA/thumbnail-generator.git"
+  },
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/SARTHAK-RAUTELA/thumbnail-generator/issues"
+  },
+  "homepage": "https://github.com/SARTHAK-RAUTELA/thumbnail-generator#readme",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.15.0",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "multer": "^2.5.0",
+    "sharp": "^0.35.6",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/multer": "^2.3.0",
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  },
+  "private": true
+}

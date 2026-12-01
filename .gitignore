@@ -1,0 +1,9 @@
+node_modules/
+.env
+.cache/
+output/
+assets/library/*/
+assets/characters/*
+!assets/characters/.gitkeep
+assets/logos/*
+!assets/logos/.gitkeep

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Gaming Thumbnail Studio</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <h1>🎮 Gaming Thumbnail Studio</h1>
+    <div id="status" class="status"></div>
+  </header>
+
+  <main>
+    <form id="form" class="panel">
+      <h2>1 · What are you uploading?</h2>
+      <label>Game
+        <input name="game" placeholder="e.g. GTA San Andreas" list="libs" />
+        <datalist id="libs"></datalist>
+      </label>
+      <label>Previous video (optional) — YouTube link or local file path
+        <input name="previousVideo" placeholder="https://youtu.be/…  or  D:\Videos\stream.mp4" />
+        <small>I'll check how it ended and plan this upload as the continuation.</small>
+      </label>
+      <div class="row">
+        <label>Type
+          <select name="contentType">
+            <option value="video">Video</option>
+            <option value="stream">Live stream</option>
+            <option value="short">Short</option>
+          </select>
+        </label>
+        <label>Part / Day / Ep
+          <input name="part" placeholder="5" />
+        </label>
+        <label>Language
+          <input name="language" placeholder="English" />
+        </label>
+      </div>
+      <label>Notes about this video (what happens, mission name, challenge…)
+        <textarea name="notes" rows="3" placeholder="Doing the Big Smoke train mission, failed 3 times, finally got it"></textarea>
+      </label>
+
+      <h2>2 · Thumbnail</h2>
+      <div class="row">
+        <label>Style
+          <select name="mode">
+            <option value="auto">Auto (library art → game screenshots)</option>
+            <option value="art">Library art only</option>
+            <option value="composite">Game background + character PNG</option>
+          </select>
+        </label>
+        <label>Text position
+          <select name="textPosition">
+            <option value="bottom">Bottom</option>
+            <option value="left">Left</option>
+            <option value="right">Right</option>
+            <option value="top">Top</option>
+          </select>
+        </label>
+        <label>Variants
+          <input name="count" type="number" min="1" max="6" value="3" />
+        </label>
+      </div>
+      <div class="row">
+        <label>Thumbnail text (blank = AI picks)
+          <input name="thumbnailText" placeholder="I FINALLY DID IT" />
+        </label>
+        <label>Badge (blank = auto)
+          <input name="badge" placeholder="PART 5 / LIVE / DAY 3" />
+        </label>
+      </div>
+      <div class="row">
+        <label class="check"><input type="checkbox" name="addLogo" /> Add game logo</label>
+        <label class="check"><input type="checkbox" name="useTrends" checked /> Use trending data</label>
+      </div>
+      <details>
+        <summary>Custom images (optional)</summary>
+        <label>Background image <input type="file" name="background" accept="image/*" /></label>
+        <label>Character PNG (transparent) <input type="file" name="character" accept="image/png,image/webp" /></label>
+      </details>
+
+      <button type="submit" id="go">Generate everything</button>
+      <button type="button" id="trendBtn" class="secondary">Only check trends</button>
+    </form>
+
+    <section id="results" class="panel results">
+      <p class="hint">Results show up here: titles, description, hashtags, tags and downloadable thumbnails.<br />
+        Everything is also saved under <code>output/</code>.</p>
+    </section>
+  </main>
+
+  <section class="panel pinterest">
+    <h2>Import art from your Pinterest board</h2>
+    <div class="row">
+      <input id="pinBoard" placeholder="Board name or ID" />
+      <input id="pinGame" placeholder="Game (library folder)" />
+      <button id="pinBtn" type="button" class="secondary">Import</button>
+    </div>
+    <small id="pinMsg"></small>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>
