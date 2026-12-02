@@ -75,6 +75,7 @@ const asCount = (v?: string) => Math.min(6, Math.max(1, Number(v) || 3));
 
 app.get("/api/status", wrapAsync(async (_req, res) => {
   res.json({
+    claudeBackend: config.claudeBackend,
     youtubeApi: Boolean(config.youtubeApiKey),
     pinterest: Boolean(config.pinterestToken),
     libraries: await listAllLibraries(),

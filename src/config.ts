@@ -1,10 +1,33 @@
 import "dotenv/config";
+import fs from "node:fs";
 import path from "node:path";
 
 const root = process.cwd();
 
+/**
+ * "cli" = use your Claude Code login (subscription, no API billing).
+ * "api" = use ANTHROPIC_API_KEY (pay per use).
+ * "auto" (default) = "api" only if an API key is set, otherwise "cli".
+ */
+function resolveClaudeBackend(): "cli" | "api" {
+  const v = (process.env.CLAUDE_BACKEND ?? "auto").toLowerCase();
+  if (v === "cli" || v === "api") return v;
+  return process.env.ANTHROPIC_API_KEY ? "api" : "cli";
+}
+
+function defaultClaudeCliPath(): string {
+  if (process.platform === "win32" && process.env.APPDATA) {
+    // npm installs a .cmd shim; spawn the real exe so arguments need no shell quoting.
+    const exe = path.join(process.env.APPDATA, "npm", "node_modules", "@anthropic-ai", "claude-code", "bin", "claude.exe");
+    if (fs.existsSync(exe)) return exe;
+  }
+  return "claude";
+}
+
 export const config = {
   port: Number(process.env.PORT ?? 5173),
+  claudeBackend: resolveClaudeBackend(),
+  claudeCliPath: process.env.CLAUDE_CLI_PATH ?? defaultClaudeCliPath(),
   youtubeApiKey: process.env.YOUTUBE_API_KEY ?? "",
   pinterestToken: process.env.PINTEREST_ACCESS_TOKEN ?? "",
   claudeModel: process.env.CLAUDE_MODEL ?? "claude-opus-5-5",

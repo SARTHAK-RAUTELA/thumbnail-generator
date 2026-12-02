@@ -22,7 +22,8 @@ npm run dev               # → http://localhost:5173
 
 | Key | Needed for | Where to get it |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | titles, descriptions, video analysis (**required**) | console.anthropic.com → API keys |
+| *(none)* | titles, descriptions, video analysis — by default the app runs the **Claude Code CLI** with your Claude Code login, so there is no API billing. Just be signed in to `claude`. | — |
+| `ANTHROPIC_API_KEY` | optional: use the pay-per-use API instead of your Claude Code login (`CLAUDE_BACKEND=api`, or automatic when the key is set) | console.anthropic.com → API keys |
 | `YOUTUBE_API_KEY` | real trending data: top videos of the last 7 days, views/hour, their tags (recommended, free) | Google Cloud Console → enable *YouTube Data API v3* → Credentials → API key |
 | `PINTEREST_ACCESS_TOKEN` | importing art from **your own** Pinterest boards (optional) | developers.pinterest.com → create app → token with `boards:read`, `pins:read` |
 

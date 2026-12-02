@@ -17,6 +17,7 @@ async function loadStatus() {
   try {
     const s = await (await fetch("/api/status")).json();
     $("#status").innerHTML = [
+      `<span class="ok">Claude: ${s.claudeBackend === "api" ? "API key" : "Claude Code login (no API billing)"}</span>`,
       `<span class="${s.youtubeApi ? "ok" : "warn"}">YouTube API ${s.youtubeApi ? "✓" : "✗ (using suggestions + web search)"}</span>`,
       `<span class="${s.pinterest ? "ok" : "warn"}">Pinterest ${s.pinterest ? "✓" : "✗"}</span>`,
       `<span>Library: ${s.libraries.map((l) => `${l.game} (${l.count})`).join(", ") || "empty"}</span>`,

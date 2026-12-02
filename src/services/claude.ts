@@ -8,8 +8,12 @@ import { config } from "../config.js";
 import type { GameInfo } from "./steam.js";
 import type { TrendReport } from "./youtube.js";
 import type { EndingMaterial } from "./video.js";
+import { runClaudeCli } from "./claudeCli.js";
 
-const client = new Anthropic();
+// Only used when config.claudeBackend === "api"; created lazily so CLI mode never needs a key.
+let apiClient: Anthropic | undefined;
+const api = () => (apiClient ??= new Anthropic());
+const useCli = () => config.claudeBackend === "cli";
 
 // Server-side refusal fallback: if the model declines, the API retries on a fallback model in the same call.
 const FALLBACK = {
@@ -84,13 +88,7 @@ function ensureNotRefused(stop: string | null, what: string) {
 // ---------- Video ending analysis ----------
 
 export async function analyzeEnding(material: EndingMaterial, gameHint?: string): Promise<EndingAnalysis> {
-  const content: Anthropic.Beta.BetaContentBlockParam[] = material.frames.map((f) => ({
-    type: "image" as const,
-    source: { type: "base64" as const, media_type: "image/jpeg" as const, data: f.toString("base64") },
-  }));
-  content.push({
-    type: "text",
-    text: [
+  const text = [
       `These ${material.frames.length} frames are sampled in order from the LAST ~3 minutes of my previous gaming ${
         material.durationSeconds > 2 * 3600 ? "live stream" : "video"
       }.`,
@@ -104,10 +102,19 @@ export async function analyzeEnding(material: EndingMaterial, gameHint?: string)
       "Work out where the video ended and what the NEXT video should be about so viewers want to continue.",
     ]
       .filter(Boolean)
-      .join("\n\n"),
-  });
+      .join("\n\n");
 
-  const res = await client.beta.messages.parse({
+  if (useCli()) {
+    return runClaudeCli({ prompt: text, images: material.frames, schema: EndingSchema, effort: "medium" });
+  }
+
+  const content: Anthropic.Beta.BetaContentBlockParam[] = material.frames.map((f) => ({
+    type: "image" as const,
+    source: { type: "base64" as const, media_type: "image/jpeg" as const, data: f.toString("base64") },
+  }));
+  content.push({ type: "text", text });
+
+  const res = await api().beta.messages.parse({
     model: config.claudeModel,
     max_tokens: 16000,
     ...FALLBACK,
@@ -122,20 +129,19 @@ export async function analyzeEnding(material: EndingMaterial, gameHint?: string)
 // ---------- Trend research via web search (used when there is no YouTube API key) ----------
 
 export async function researchTrendsWeb(game: string): Promise<string> {
-  const res = await client.beta.messages.create({
+  const prompt = `Research what is trending right now (last 2-4 weeks) on YouTube for the game "${game}":
+popular video topics/challenges, recent updates/mods/events, title styles big creators use, and keywords people search.
+Reply with a concise bullet summary (max 15 bullets). No preamble.`;
+
+  if (useCli()) return runClaudeCli({ prompt, tools: ["WebSearch"], effort: "low" });
+
+  const res = await api().beta.messages.create({
     model: config.claudeModel,
     max_tokens: 16000,
     ...FALLBACK,
     output_config: { effort: "low" },
     tools: [{ type: "web_search_20260209", name: "web_search", max_uses: 5 }],
-    messages: [
-      {
-        role: "user",
-        content: `Research what is trending right now (last 2-4 weeks) on YouTube for the game "${game}":
-popular video topics/challenges, recent updates/mods/events, title styles big creators use, and keywords people search.
-Reply with a concise bullet summary (max 15 bullets). No preamble.`,
-      },
-    ],
+    messages: [{ role: "user", content: prompt }],
   });
   ensureNotRefused(res.stop_reason, "research trends");
   return res.content
@@ -197,7 +203,17 @@ export async function generateMetadata(req: MetadataRequest): Promise<Metadata> 
     "Generate the full YouTube metadata package.",
   ].filter(Boolean);
 
-  const res = await client.beta.messages.parse({
+  if (useCli()) {
+    const meta = await runClaudeCli({
+      prompt: blocks.join("\n\n"),
+      system: SEO_SYSTEM,
+      schema: MetadataSchema,
+      effort: "medium",
+    });
+    return sanitize(meta);
+  }
+
+  const res = await api().beta.messages.parse({
     model: config.claudeModel,
     max_tokens: 16000,
     ...FALLBACK,
